@@ -1,0 +1,136 @@
+server:
+  port: 9900
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+file:
+  upload:
+    path: ./uploads
+    allowed-extensions: txt,md
+
+milvus:
+  enabled: false
+  host: localhost
+  port: 19530
+  username: ""
+  password: ""
+  database: default
+  timeout: 10000
+
+spring:
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: 3000ms
+  ai:
+    dashscope:
+      api-key: sk-5391acde52d44634b64978693dc7f79f  # 从环境变量读取或使用默认值
+      chat:
+        options:
+          timeout: 180000  # 超时时间180秒（3分钟）
+      retry:
+        max-attempts: 3  # 最大重试次数
+        backoff:
+          initial-interval: 2000  # 初始重试间隔2秒
+          multiplier: 2  # 重试间隔倍数
+          max-interval: 10000  # 最大重试间隔10秒
+    
+    # Spring AI MCP 客户端配置
+    # 如果使用mock数据，请注释这部分内容
+    mcp:
+      client:
+        enabled: false
+        name: tencent-mcp-server
+        version: 1.0.0
+        request-timeout: 60s
+        type: ASYNC
+        sse:
+          connections:
+            tencent-cls:
+              url: https://mcp-api.tencent-cloud.com
+              sse-endpoint: /sse/5833929588e474ff  # 完整的SSE端点路径
+
+# {
+#   "mcpServers": {
+#     "cls-mcp-server": {
+#       "type": "sse",
+#       "url": "https://mcp-api.tencent-cloud.com/sse/5833929588e474ff"
+#     }
+#   }
+# }
+# 阿里云 DashScope Embedding API 配置
+dashscope:
+  api:
+    key: sk-5391acde52d44634b64978693dc7f79f  # 从环境变量读取或使用默认值（用于自定义配置）
+  embedding:
+    model: text-embedding-v4  # 阿里云文本向量化模型
+
+elasticsearch:
+  url: ${ELASTICSEARCH_URL:http://localhost:9200}
+  index: ${ELASTICSEARCH_INDEX:knowledge_chunk}
+  memory-index: ${ELASTICSEARCH_MEMORY_INDEX:user_memory}
+  vector-dimensions: 1024
+
+# 文档分片配置
+document:
+  chunk:
+    max-size: 800  # 每个分片最大字符数
+    overlap: 100   # 分片之间的重叠字符数
+
+# RAG 配置
+rag:
+  top-k: 3  # 检索返回的最相似文档数量
+  model: "qwen3-max"  # 大语言模型名称
+  hybrid:
+    engine: legacy
+    vector-top-k: 10
+    keyword-top-k: 10
+    rrf-k: 60
+    vector-weight: 1.0
+    keyword-weight: 0.2
+    keyword-min-score: 1.5
+
+memory:
+  short-term:
+    max-window-size: 6
+    ttl-hours: 24
+  long-term:
+    top-k: 3
+
+intent-routing:
+  aiops-threshold: 0.8
+
+# Prometheus 配置
+prometheus:
+  base-url: http://localhost:9090
+  timeout: 10  # 超时时间（秒）
+  mock-enabled: true  # 是否启用 Mock 模式（用于测试）
+
+# CLS 云日志服务配置
+cls:
+  mock-enabled: true  # 是否启用 Mock 模式（用于测试，设为 true 返回与告警关联的模拟日志数据）
+
+mock-system:
+  load-generator:
+    enabled: true
+    initial-delay-ms: 15000
+    tick-interval-ms: 3000
+    requests-per-tick: 4
+    scenario-rotate-interval-ms: 45000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true
